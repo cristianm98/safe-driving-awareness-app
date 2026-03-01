@@ -20,136 +20,197 @@
     <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
     <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
     <script type="text/javascript" th:src="@{/js/lrm-graphhopper.js}"></script>
+    <style>
+        body { background-color: #f8f9fa; }
+        .navbar-brand i { margin-right: 8px; }
+    </style>
 </head>
 <body>
-<div class="d-flex flex-column justify-content-center w-100">
-    <label for="speedIncreaseInput" class="form-label m-3">Choose speed increase:</label>
-    <div class="d-flex flex-row">
-        <span class="ms-3 me-3">0</span>
-        <input type="range" class="form-range" value="0" min="0" max="55" step="5" id="speedIncreaseInput"
-               oninput="$('#speedIncreaseInputText').html($(this).val())">
-        <span class="ms-3 me-3">55</span>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#"><i class="bi bi-shield-check"></i>Safe Driving Awareness</a>
     </div>
-</div>
-<div class="d-flex justify-content-center">
-    <div class="d-flex flex-row">
-        <span class="fs-3 fw-bold" id="speedIncreaseInputText">0</span>
-        <span class="ms-1 fs-3 fw-bold">km/h</span>
-    </div>
-</div>
-<div id="routeInfo" class="d-flex justify-content-center">
-    <div id="routeInfoAccordion" class="accordion w-75">
-        <div class="accordion-item">
-            <h2 id="speedLimitsAccordionHeader" class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#speedLimitsAccordionItem" aria-expanded="false"
-                        aria-controls="speedLimitsAccordionItem">
-                    Show new speed limits
-                </button>
-            </h2>
-            <div id="speedLimitsAccordionItem" class="accordion-collapse collapse"
-                 aria-labelledby="speedLimitsAccordionHeader"
-                 data-bs-parent="#routeInfoAccordion">
-                <div id="speedLimitsAccordionBody" class="accordion-body"
-                     th:classappend="
-                         ${(penaltyCategory.name() == 'CATEGORY_0' ? 'text-success' : '') +
-                         (penaltyCategory.name() == 'CATEGORY_1' ? 'text-warning' : '') +
-                         (penaltyCategory.name() == 'CATEGORY_2' ? 'text-danger text-opacity-75' : '') +
-                         (penaltyCategory.name() == 'CATEGORY_3' ? 'text-danger' : '') +
-                         (penaltyCategory.name() == 'CATEGORY_4' ? 'text-danger' : '') +
-                         (penaltyCategory.name() == 'CATEGORY_5' ? 'text-danger' : '') +
-                         (penaltyCategory.name() == 'CATEGORY_6' ? 'text-danger' : '')
-                         }"
-                >
-                    These are the new speed values on different road types which will be used to calculate your route:
+</nav>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-4">
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Speed Settings</h5>
+                    <label for="speedIncreaseInput" class="form-label mt-2">Choose speed increase:</label>
+                    <div class="d-flex flex-row align-items-center">
+                        <span class="me-3">0</span>
+                        <input type="range" class="form-range" value="0" min="0" max="55" step="5" id="speedIncreaseInput"
+                               oninput="$('#speedIncreaseInputText').html($(this).val())">
+                        <span class="ms-3">55</span>
+                    </div>
+                    <div class="d-flex justify-content-center mt-3">
+                        <div class="d-flex flex-row align-items-baseline">
+                            <span class="fs-3 fw-bold text-primary" id="speedIncreaseInputText">0</span>
+                            <span class="ms-1 fs-5 fw-bold text-secondary">km/h</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Route Info & Risks</h5>
+                    <div id="routeInfoAccordion" class="accordion mt-3">
+                        <div class="accordion-item">
+                            <h2 id="speedLimitsAccordionHeader" class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#speedLimitsAccordionItem" aria-expanded="false"
+                                        aria-controls="speedLimitsAccordionItem">
+                                    Show new speed limits
+                                </button>
+                            </h2>
+                            <div id="speedLimitsAccordionItem" class="accordion-collapse collapse"
+                                 aria-labelledby="speedLimitsAccordionHeader"
+                                 data-bs-parent="#routeInfoAccordion">
+                                <div id="speedLimitsAccordionBody" class="accordion-body"
+                                     th:classappend="
+                                         ${(penaltyCategory.name() == 'CATEGORY_0' ? 'text-success' : '') +
+                                         (penaltyCategory.name() == 'CATEGORY_1' ? 'text-warning' : '') +
+                                         (penaltyCategory.name() == 'CATEGORY_2' ? 'text-danger text-opacity-75' : '') +
+                                         (penaltyCategory.name() == 'CATEGORY_3' ? 'text-danger' : '') +
+                                         (penaltyCategory.name() == 'CATEGORY_4' ? 'text-danger' : '') +
+                                         (penaltyCategory.name() == 'CATEGORY_5' ? 'text-danger' : '') +
+                                         (penaltyCategory.name() == 'CATEGORY_6' ? 'text-danger' : '')
+                                         }"
+                                >
+                                    These are the new speed values on different road types which will be used to calculate your route:
+                                    <ul class="list-group list-group-flush mt-2">
+                                        <li th:each="entry: ${speedLimits}" class="list-group-item"
+                                            th:classappend="
+                                                    ${(penaltyCategory.name() == 'CATEGORY_0' ? 'text-success' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_1' ? 'text-warning' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_2' ? 'text-danger text-opacity-75' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_3' ? 'text-danger' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_4' ? 'text-danger' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_5' ? 'text-danger' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_6' ? 'text-danger' : '')
+                                                    }">
+                                            <span th:text="${entry.key.displayText}"></span>: <span class="fw-bold" th:text="${entry.value}"></span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 id="penaltiesAccordionHeader" class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#penaltiesAccordionItem" aria-expanded="false"
+                                        aria-controls="penaltiesAccordionItem">
+                                    Show possible penalties
+                                </button>
+                            </h2>
+                            <div id="penaltiesAccordionItem" class="accordion-collapse collapse"
+                                 aria-labelledby="penaltiesAccordionHeader"
+                                 data-bs-parent="#routeInfoAccordion">
+                                <div id="penaltiesAccordionBody" class="accordion-body"
+                                     th:classappend="
+                                         ${(penaltyCategory.name() == 'CATEGORY_0' ? 'border-success text-success' : '') +
+                                         (penaltyCategory.name() == 'CATEGORY_1' ? 'border-warning text-warning' : '') +
+                                         (penaltyCategory.name() == 'CATEGORY_2' ? 'border-danger text-danger text-opacity-75' : '') +
+                                         (penaltyCategory.name() == 'CATEGORY_3' ? 'border-danger text-danger' : '') +
+                                         (penaltyCategory.name() == 'CATEGORY_4' ? 'border-danger text-danger' : '') +
+                                         (penaltyCategory.name() == 'CATEGORY_5' ? 'border-danger text-danger' : '') +
+                                         (penaltyCategory.name() == 'CATEGORY_6' ? 'border-danger text-danger' : '')
+                                         }"
+                                >
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item"
+                                            th:classappend="
+                                                    ${(penaltyCategory.name() == 'CATEGORY_0' ? 'text-success' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_1' ? 'text-warning' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_2' ? 'text-danger text-opacity-75' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_3' ? 'text-danger' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_4' ? 'text-danger' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_5' ? 'text-danger' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_6' ? 'text-danger' : '')
+                                                    }">
+                                            <span>Fine points: </span><span class="fw-bold" id="finePointsVal"
+                                                th:text="${@environment.getProperty('messages.penalties.' + penaltyCategory + '.fine-points' )}"></span>
+                                        </li>
+                                        <li class="list-group-item"
+                                            th:classappend="
+                                                    ${(penaltyCategory.name() == 'CATEGORY_0' ? 'text-success' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_1' ? 'text-warning' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_2' ? 'text-danger text-opacity-75' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_3' ? 'text-danger' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_4' ? 'text-danger' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_5' ? 'text-danger' : '') +
+                                                     (penaltyCategory.name() == 'CATEGORY_6' ? 'text-danger' : '')
+                                                    }">
+                                            <span>Penalty points: </span><span class="fw-bold" id="penaltyPointsVal"
+                                                th:text="${@environment.getProperty('messages.penalties.' + penaltyCategory + '.penalty-points')}"></span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body text-muted small">
+                    <div class="d-flex justify-content-start align-items-baseline mb-2">
+                        <i class="bi bi-info-circle text-primary"></i>
+                        <h6 class="ms-2 mb-0">Please note the following:</h6>
+                    </div>
                     <ul class="list-group list-group-flush">
-                        <li th:each="entry: ${speedLimits}" class="list-group-item"
-                            th:classappend="
-                                    ${(penaltyCategory.name() == 'CATEGORY_0' ? 'text-success' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_1' ? 'text-warning' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_2' ? 'text-danger text-opacity-75' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_3' ? 'text-danger' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_4' ? 'text-danger' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_5' ? 'text-danger' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_6' ? 'text-danger' : '')
-                                    }">
-                            <span th:text="${entry.key.displayText}"></span>: <span
-                                th:text="${entry.value}"></span>
-                        </li>
+                        <li class="list-group-item bg-transparent px-0">1. Computations are performed on an ideal scenario (no other traffic, favorable meteo conditions).</li>
+                        <li class="list-group-item bg-transparent px-0">2. Selected speed limits might not be applicable on some road segments (e.g. winding roads).</li>
+                        <li class="list-group-item bg-transparent px-0">3. Fuel consumption increase is not calculated, but significant fuel is consumed with aggressive driving.</li>
                     </ul>
                 </div>
             </div>
+
         </div>
-        <div class="accordion-item">
-            <h2 id="penaltiesAccordionHeader" class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#penaltiesAccordionItem" aria-expanded="false"
-                        aria-controls="penaltiesAccordionItem">
-                    Show possible penalties
-                </button>
-            </h2>
-            <div id="penaltiesAccordionItem" class="accordion-collapse collapse"
-                 aria-labelledby="penaltiesAccordionHeader"
-                 data-bs-parent="#routeInfoAccordion">
-                <div id="penaltiesAccordionBody" class="accordion-body"
-                     th:classappend="
-                         ${(penaltyCategory.name() == 'CATEGORY_0' ? 'border-success text-success' : '') +
-                         (penaltyCategory.name() == 'CATEGORY_1' ? 'border-warning text-warning' : '') +
-                         (penaltyCategory.name() == 'CATEGORY_2' ? 'border-danger text-danger text-opacity-75' : '') +
-                         (penaltyCategory.name() == 'CATEGORY_3' ? 'border-danger text-danger' : '') +
-                         (penaltyCategory.name() == 'CATEGORY_4' ? 'border-danger text-danger' : '') +
-                         (penaltyCategory.name() == 'CATEGORY_5' ? 'border-danger text-danger' : '') +
-                         (penaltyCategory.name() == 'CATEGORY_6' ? 'border-danger text-danger' : '')
-                         }"
-                >
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item"
-                            th:classappend="
-                                    ${(penaltyCategory.name() == 'CATEGORY_0' ? 'text-success' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_1' ? 'text-warning' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_2' ? 'text-danger text-opacity-75' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_3' ? 'text-danger' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_4' ? 'text-danger' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_5' ? 'text-danger' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_6' ? 'text-danger' : '')
-                                    }">
-                            <span>Fine points: </span><span
-                                th:text="${@environment.getProperty('messages.penalties.' + penaltyCategory + '.fine-points' )}"></span>
-                        </li>
-                        <li class="list-group-item"
-                            th:classappend="
-                                    ${(penaltyCategory.name() == 'CATEGORY_0' ? 'text-success' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_1' ? 'text-warning' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_2' ? 'text-danger text-opacity-75' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_3' ? 'text-danger' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_4' ? 'text-danger' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_5' ? 'text-danger' : '') +
-                                     (penaltyCategory.name() == 'CATEGORY_6' ? 'text-danger' : '')
-                                    }">
-                            <span>Penalty points: </span><span
-                                th:text="${@environment.getProperty('messages.penalties.' + penaltyCategory + '.penalty-points')}"></span>
-                        </li>
-                    </ul>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-0">
+                    <div id="map" style="height: 700px; border-radius: 0.375rem;"></div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-<div class="d-flex flex-column m-3">
-    <div class="d-flex justify-content-start align-items-baseline">
-        <i class="bi bi-info-square"></i>
-        <h6 class="ms-1">Please note the following: </h6>
+
+<!-- Modal -->
+<div class="modal fade" id="riskModal" tabindex="-1" aria-labelledby="riskModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-danger">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="riskModalLabel"><i class="bi bi-exclamation-triangle-fill me-2"></i>Is it worth the risk?</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="fs-5">You are saving <strong id="modalTimeSaved" class="text-success"></strong>.</p>
+                <p>However, by increasing your speed, you risk the following penalties:</p>
+                <ul class="list-group list-group-flush mb-3 border">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Fine points:
+                        <span id="modalFinePoints" class="badge bg-danger rounded-pill fs-6"></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Penalty points:
+                        <span id="modalPenaltyPoints" class="badge bg-danger rounded-pill fs-6"></span>
+                    </li>
+                </ul>
+                <p class="mb-0 fw-bold">Drive safely!</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
     </div>
-    <div class="d-flex flex-column">
-        <ul class="list-group list-group-numbered">
-            <li class="list-group-item">These computations are performed on an ideal scenario, meaning that there are no other traffic participants involved and meteo conditions are favorable.</li>
-            <li class="list-group-item">The selected speed limits might not be applicable on some road segments (e.g. winding roads).</li>
-            <li class="list-group-item">Fuel consumption increase is not calculated, but take into account that a significant amount of fuel is consumed when a more aggressive driving style is chosen.</li>
-        </ul>
-    </div>
-</div>
-<div class="d-flex justify-content-center m-3 border border-dark">
-    <div id="map" class="m-3 w-75" style="height: 600px;"></div>
 </div>
 
 <script th:inline="javascript">
@@ -191,6 +252,50 @@
             styles: [{color: 'blue', opacity: 0.25, weight: 5}]
         }
     }).addTo(map);
+
+    control.on('routesfound', function(e) {
+        var routes = e.routes;
+        if (!routes || routes.length === 0) return;
+
+        var currentRoute = routes[0];
+        var currentTime = currentRoute.summary.totalTime;
+
+        if (speedIncreaseValue > 0) {
+            var waypoints = control.getWaypoints();
+            if (waypoints.length >= 2 && waypoints[0].latLng && waypoints[1].latLng) {
+                // make ajax request for base speed
+                var p1 = waypoints[0].latLng.lat + "," + waypoints[0].latLng.lng;
+                var p2 = waypoints[1].latLng.lat + "," + waypoints[1].latLng.lng;
+
+                $.get('/route?point=' + p1 + '&point=' + p2 + '&speedIncrease=0')
+                .done(function(response) {
+                    if (response && response.paths && response.paths.length > 0) {
+                        var baseTime = response.paths[0].time / 1000; // time in ms
+                        var timeSavedSeconds = Math.max(0, baseTime - currentTime);
+
+                        if (timeSavedSeconds > 60) {
+                            var mins = Math.floor(timeSavedSeconds / 60);
+                            var secs = Math.floor(timeSavedSeconds % 60);
+                            $('#modalTimeSaved').text(mins + " min " + secs + " sec");
+                        } else {
+                            $('#modalTimeSaved').text(Math.floor(timeSavedSeconds) + " sec");
+                        }
+
+                        // get penalty points from DOM
+                        var fp = $('#finePointsVal').text() || $('#penaltiesAccordionBody').find('span:contains("Fine points:")').next('span').text() || '?';
+                        var pp = $('#penaltyPointsVal').text() || $('#penaltiesAccordionBody').find('span:contains("Penalty points:")').next('span').text() || '?';
+
+                        $('#modalFinePoints').text(fp);
+                        $('#modalPenaltyPoints').text(pp);
+
+                        var riskModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('riskModal'));
+                        riskModal.show();
+                    }
+                });
+            }
+        }
+    });
+
 </script>
 </body>
 </html>
